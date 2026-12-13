@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep bilingual public presentation in shared components and dedicated file routes; every editorial text column has English and Nepali counterparts.
+- Read public records with a publishable server client; protect editorial mutations with authenticated middleware and database admin roles.
+- Keep visitor submissions private, validated and unpublished; publication requires a rewritten bilingual update and source.

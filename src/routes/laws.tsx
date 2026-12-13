@@ -1,0 +1,8 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {useSuspenseQuery} from '@tanstack/react-query';
+import {trackerQuery} from '@/lib/tracker-query';
+import {meta} from '@/lib/tracker';
+import {SourceLink,formatDate,LoadError,Missing} from '@/components/tracker-ui';
+import {useLanguage} from '@/components/language';
+export const Route=createFileRoute('/laws')({head:()=>meta('Laws & proposals','Distinguish existing law, proposed amendments and unverified claims.'),loader:({context})=>context.queryClient.ensureQueryData(trackerQuery()),errorComponent:LoadError,notFoundComponent:Missing,component:Laws});
+function Laws(){const {data}=useSuspenseQuery(trackerQuery());const {t,ne}=useLanguage();return <main className="page inner-page"><div className="eyebrow">{t('THE LEGAL LANDSCAPE','कानूनी परिदृश्य')}</div><h1>{t('Laws & proposals','कानून र प्रस्ताव')}</h1><p className="page-description">{t('What exists, what is proposed, and what we could not verify. These summaries are not legal advice.','के विद्यमान छ, के प्रस्तावित छ र के पुष्टि भएन। यी सारांश कानूनी सल्लाह होइनन्।')}</p><div className="laws-list">{data.laws.map(l=><article key={l.id}><span className={`law-kind ${l.kind}`}>{l.kind==='existing'?t('Existing','विद्यमान'):l.kind==='proposed'?t('Proposed','प्रस्तावित'):t('Not found','भेटिएन')}</span><h2>{t(l.title_en,l.title_ne)}</h2><p>{t(l.text_en,l.text_ne)}</p><div className="card-bottom"><SourceLink url={l.source_url}>{t('Read source','स्रोत पढ्नुहोस्')}</SourceLink><span>{t('Last checked','पछिल्लो जाँच')}: {formatDate(l.last_checked,ne)}</span></div></article>)}</div></main>;}

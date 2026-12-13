@@ -1,23 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import {createFileRoute,Link} from '@tanstack/react-router';
+import {useSuspenseQuery} from '@tanstack/react-query';
+import {ArrowRight,ArrowUpRight,CheckCircle2,Clock3,Search,BookOpen} from 'lucide-react';
+import {trackerQuery} from '@/lib/tracker-query';
+import {counts,meta} from '@/lib/tracker';
+import {useLanguage} from '@/components/language';
+import {CaseCard,LoadError,Missing,PrivacyNote} from '@/components/tracker-ui';
+export const Route=createFileRoute('/')({head:()=>meta('Following the news. Tracking the justice.','Follow source-backed case progress and legal developments in Nepal. No names. No speculation.'),loader:({context})=>context.queryClient.ensureQueryData(trackerQuery()),errorComponent:LoadError,notFoundComponent:Missing,component:Home});
+function Home(){const {data}=useSuspenseQuery(trackerQuery());const {t,ne}=useLanguage();const n=counts(data.cases);const number=(v:number)=>ne?v.toLocaleString('ne-NP'):String(v);return <main><section className="home-hero page"><div className="eyebrow hero-kicker"><span className="status-dot"/>{t('ACCOUNTABILITY BEYOND THE HEADLINES','समाचारपछिको जवाफदेहिता')}</div><h1>{t('The news moves on.','समाचार अघि बढ्छ।')}<br/><span>{t('The need for justice doesn’t.','न्यायको आवश्यकता रोकिँदैन।')}</span></h1><p className="hero-description">{t('Following rape-and-murder cases in Nepal, one verified update at a time. A public record of what happens after the headlines fade.','नेपालका बलात्कार र हत्या मुद्दाको अनुगमन, एक पटकमा एक प्रमाणित अपडेट। समाचार ओझेल परेपछि के हुन्छ भन्ने सार्वजनिक अभिलेख।')}</p><div className="hero-actions"><Link className="button" to="/cases">{t('Explore tracked cases','ट्र्याक गरिएका मुद्दा हेर्नुहोस्')}<ArrowRight size={16}/></Link><Link className="text-button" to="/send-information">{t('Send information','जानकारी पठाउनुहोस्')}<ArrowUpRight size={17}/></Link></div><div className="tracking-caption"><span className="status-dot"/>{t('Independent. Source-led. Privacy first.','स्वतन्त्र। स्रोतमा आधारित। गोपनीयता पहिलो।')}</div></section><section className="page overview"><div className="overview-heading"><div className="eyebrow">{t('THE TRACKER AT A GLANCE','एक नजरमा ट्र्याकर')}</div><span>{t('A small record. An important responsibility.','सानो अभिलेख। ठूलो जिम्मेवारी।')}</span></div><h2 className="count-headline">{t(`${n.final} of ${n.total} tracked cases have a final verdict`,`${number(n.final)} मध्ये होइन — ${number(n.total)} ट्र्याक गरिएका मुद्दामध्ये ${number(n.final)} मा अन्तिम फैसला भएको छ`)}</h2><div className="stat-grid"><Link to="/cases" search={{status:'verdict'}} className="stat final"><div><span className="stat-icon"><CheckCircle2 size={21}/></span><ArrowUpRight size={18}/></div><strong>{number(n.final).padStart(ne?1:2,'0')}</strong><h3>{t('Final verdict','अन्तिम फैसला')}</h3><p>{t('A reported final court decision','अन्तिम अदालत निर्णयको समाचार')}</p></Link><Link to="/cases" search={{status:'in_progress'}} className="stat"><div><span className="stat-icon"><Clock3 size={21}/></span><ArrowUpRight size={18}/></div><strong>{number(n.progress).padStart(ne?1:2,'0')}</strong><h3>{t('In progress','प्रक्रियामा')}</h3><p>{t('Investigation or court proceedings','अनुसन्धान वा अदालत प्रक्रिया')}</p></Link><Link to="/cases" search={{status:'no_update'}} className="stat"><div><span className="stat-icon"><Search size={21}/></span><ArrowUpRight size={18}/></div><strong>{number(n.noUpdate).padStart(ne?1:2,'0')}</strong><h3>{t('No update found','नयाँ जानकारी भेटिएन')}</h3><p>{t('A newer outcome has not been verified','नयाँ नतिजा पुष्टि भएको छैन')}</p></Link></div><p className="scope-note">{t('These are only cases this site tracks, not national figures.','यी यस साइटले ट्र्याक गरेका मुद्दा मात्र हुन्, राष्ट्रिय तथ्याङ्क होइनन्।')}</p></section><section className="page cases-section"><div className="section-heading"><div><div className="eyebrow">{t('KEEPING THE RECORD OPEN','अभिलेख खुला राख्दै')}</div><h2>{t('Cases we’re following','हामीले पछ्याइरहेका मुद्दा')}</h2></div><Link to="/cases" className="text-button">{t('All tracked cases','सबै ट्र्याक गरिएका मुद्दा')}<ArrowRight size={16}/></Link></div><div className="case-grid">{data.cases.map(c=><CaseCard item={c} key={c.id}/>)}</div><PrivacyNote/></section><section className="laws-preview page"><div className="law-intro"><div className="eyebrow"><BookOpen size={15}/>{t('THE LEGAL LANDSCAPE','कानूनी परिदृश्य')}</div><h2>{t('What the law says.','कानूनले के भन्छ।')}<br/><span>{t('And what’s still proposed.','र के अझै प्रस्तावित छ।')}</span></h2><p>{t('A clear distinction between existing laws, proposed changes, and claims we haven’t been able to verify.','विद्यमान कानून, प्रस्तावित परिवर्तन र पुष्टि नभएका दाबीबीच स्पष्ट भिन्नता।')}</p><Link to="/laws" className="text-button">{t('Explore laws & proposals','कानून र प्रस्ताव हेर्नुहोस्')}<ArrowRight size={16}/></Link></div><div className="law-teasers">{data.laws.slice(0,3).map(l=><Link to="/laws" key={l.id}><span className={`law-kind ${l.kind}`}>{l.kind==='existing'?t('EXISTING LAW','विद्यमान कानून'):t('PROPOSED','प्रस्तावित')}</span><h3>{t(l.title_en,l.title_ne)}</h3><ArrowUpRight size={17}/></Link>)}</div></section><section className="contribute page"><div><div className="eyebrow">{t('HELP CLOSE THE INFORMATION GAP','जानकारीको खाली ठाउँ भर्न मद्दत गर्नुहोस्')}</div><h2>{t('Have a source? Help us follow up.','स्रोत छ? अनुगमनमा मद्दत गर्नुहोस्।')}</h2><p>{t('Share a news report, a court update, or a correction. Every submission is reviewed before publication.','समाचार, अदालत अपडेट वा सुधार पठाउनुहोस्। हरेक जानकारी प्रकाशनअघि समीक्षा गरिन्छ।')}</p></div><Link className="button" to="/send-information">{t('Send information','जानकारी पठाउनुहोस्')}<ArrowUpRight size={17}/></Link></section></main>;}

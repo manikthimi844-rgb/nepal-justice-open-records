@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797144364802,
+      "tag": "0000_justice_tracker",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797144407581,
+      "tag": "0001_administrator_access",
+      "breakpoints": true
+    }
+  ]
+}
