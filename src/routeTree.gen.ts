@@ -10,15 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AskRouteImport } from './routes/ask'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LawsRouteImport } from './routes/laws'
+import { Route as SendInformationRouteImport } from './routes/send-information'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as CasesIndexRouteImport } from './routes/cases.index'
 import { Route as CasesIdRouteImport } from './routes/cases.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -31,10 +39,25 @@ const AskRoute = AskRouteImport.update({
   path: '/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LawsRoute = LawsRouteImport.update({
   id: '/laws',
   path: '/laws',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SendInformationRoute = SendInformationRouteImport.update({
+  id: '/send-information',
+  path: '/send-information',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const CasesIndexRoute = CasesIndexRouteImport.update({
   id: '/cases/',
@@ -51,7 +74,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/ask': typeof AskRoute
+  '/auth': typeof AuthRoute
   '/laws': typeof LawsRoute
+  '/send-information': typeof SendInformationRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/cases/$id': typeof CasesIdRoute
   '/cases/': typeof CasesIndexRoute
 }
@@ -59,32 +85,71 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/ask': typeof AskRoute
+  '/auth': typeof AuthRoute
   '/laws': typeof LawsRoute
+  '/send-information': typeof SendInformationRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/cases/$id': typeof CasesIdRoute
   '/cases': typeof CasesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/ask': typeof AskRoute
+  '/auth': typeof AuthRoute
   '/laws': typeof LawsRoute
+  '/send-information': typeof SendInformationRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/cases/$id': typeof CasesIdRoute
   '/cases/': typeof CasesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/ask' | '/laws' | '/cases/$id' | '/cases/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/ask'
+    | '/auth'
+    | '/laws'
+    | '/send-information'
+    | '/admin'
+    | '/cases/$id'
+    | '/cases/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/ask' | '/laws' | '/cases/$id' | '/cases'
-  id: '__root__' | '/' | '/about' | '/ask' | '/laws' | '/cases/$id' | '/cases/'
+  to:
+    | '/'
+    | '/about'
+    | '/ask'
+    | '/auth'
+    | '/laws'
+    | '/send-information'
+    | '/admin'
+    | '/cases/$id'
+    | '/cases'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/about'
+    | '/ask'
+    | '/auth'
+    | '/laws'
+    | '/send-information'
+    | '/_authenticated/admin'
+    | '/cases/$id'
+    | '/cases/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AskRoute: typeof AskRoute
+  AuthRoute: typeof AuthRoute
   LawsRoute: typeof LawsRoute
+  SendInformationRoute: typeof SendInformationRoute
   CasesIdRoute: typeof CasesIdRoute
   CasesIndexRoute: typeof CasesIndexRoute
 }
@@ -96,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -112,12 +184,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/laws': {
       id: '/laws'
       path: '/laws'
       fullPath: '/laws'
       preLoaderRoute: typeof LawsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/send-information': {
+      id: '/send-information'
+      path: '/send-information'
+      fullPath: '/send-information'
+      preLoaderRoute: typeof SendInformationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/cases/': {
       id: '/cases/'
@@ -136,11 +229,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AskRoute: AskRoute,
+  AuthRoute: AuthRoute,
   LawsRoute: LawsRoute,
+  SendInformationRoute: SendInformationRoute,
   CasesIdRoute: CasesIdRoute,
   CasesIndexRoute: CasesIndexRoute,
 }
