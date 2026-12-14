@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Libre+Caslon+Display&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" },
     ],
   }),
   shellComponent: RootShell,

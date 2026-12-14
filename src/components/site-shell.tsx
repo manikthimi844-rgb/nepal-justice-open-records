@@ -1,6 +1,68 @@
-import {Link,useHydrated} from '@tanstack/react-router';
-import {Scale,Sun,Moon,ArrowUpRight,Menu,X} from 'lucide-react';
-import {useState,useEffect} from 'react';
-import {useLanguage} from './language';
-export function SiteHeader(){const {t,ne,toggle}=useLanguage();const [dark,setDark]=useState(false);const [open,setOpen]=useState(false);const hydrated=useHydrated();useEffect(()=>{document.documentElement.classList.toggle('dark',dark);},[dark]);return <header className="site-header"><div className="header-inner"><Link to="/" className="brand" onClick={()=>setOpen(false)}><span className="brand-mark"><Scale size={23}/></span><span>Nepal Justice Tracker<small>{t('A RECORD. NOT A HEADLINE.','अभिलेख। समाचार मात्र होइन।')}</small></span></Link><nav aria-label={t('Main navigation','मुख्य नेभिगेसन')} className={open?'nav open':'nav'}><Link to="/" activeOptions={{exact:true}} onClick={()=>setOpen(false)}>{t('Home','गृहपृष्ठ')}</Link><Link to="/cases" onClick={()=>setOpen(false)}>{t('Cases','मुद्दा')}</Link><Link to="/laws" onClick={()=>setOpen(false)}>{t('Laws','कानून')}</Link><Link to="/about" onClick={()=>setOpen(false)}>{t('About & rules','बारेमा र नियम')}</Link><Link to="/ask" onClick={()=>setOpen(false)}>{t('Ask','सोध्नुहोस्')}<span className="soon-tag">{t('SOON','छिट्टै')}</span></Link></nav><div className="header-controls"><button className="language-button" onClick={toggle} aria-label={ne?'Switch to English':'Switch to Nepali'}>EN <span>/</span> <span className={ne?'selected-language':''}>ने</span></button>{hydrated&&<button className="icon-button theme-button" aria-label={dark?t('Switch to light mode','उज्यालो मोड'):t('Switch to dark mode','अँध्यारो मोड')} onClick={()=>setDark(v=>!v)}>{dark?<Sun size={18}/>:<Moon size={18}/>}</button>}<Link className="header-send" to="/send-information">{t('Send information','जानकारी पठाउनुहोस्')}<ArrowUpRight size={15}/></Link><button className="icon-button mobile-menu" onClick={()=>setOpen(v=>!v)} aria-expanded={open} aria-label={t('Toggle navigation','नेभिगेसन खोल्नुहोस्')}>{open?<X size={22}/>:<Menu size={22}/>}</button></div></div></header>;}
-export function SiteFooter(){const {t}=useLanguage();return <footer className="site-footer page"><div><Link to="/" className="footer-brand"><Scale size={18}/>Nepal Justice Tracker</Link><p>{t('Statuses come from news reports, not court records. Check before sharing.','स्थिति समाचारमा आधारित छन्, अदालतको अभिलेखमा होइनन्। साझा गर्नुअघि जाँच गर्नुहोस्।')}</p></div><div className="footer-links"><Link to="/about">{t('Privacy & rules','गोपनीयता र नियम')}</Link><Link to="/admin">{t('Admin','प्रशासक')} ↗</Link><span>{t('Built for accountability.','जवाफदेहिताका लागि।')}</span></div></footer>;}
+import { Link, useHydrated } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { useLanguage } from './language';
+
+export function SiteHeader() {
+  const { t, ne, toggle } = useLanguage();
+  const [dark, setDark] = useState(false);
+  const [open, setOpen] = useState(false);
+  const hydrated = useHydrated();
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+  }, [dark]);
+
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <Link to="/" className="brand" onClick={() => setOpen(false)}>
+          Nepal Justice Tracker
+          <small>{t('A RECORD. NOT A HEADLINE.', 'अभिलेख। समाचार मात्र होइन।')}</small>
+        </Link>
+        <nav aria-label={t('Main navigation', 'मुख्य नेभिगेसन')} className={open ? 'nav open' : 'nav'}>
+          <Link to="/" activeOptions={{ exact: true }} onClick={() => setOpen(false)}>{t('Home', 'गृहपृष्ठ')}</Link>
+          <Link to="/cases" onClick={() => setOpen(false)}>{t('Cases', 'मुद्दा')}</Link>
+          <Link to="/laws" onClick={() => setOpen(false)}>{t('Laws', 'कानून')}</Link>
+          <Link to="/about" onClick={() => setOpen(false)}>{t('About & rules', 'बारेमा र नियम')}</Link>
+          <Link to="/ask" onClick={() => setOpen(false)}>{t('Ask', 'सोध्नुहोस्')} <span className="soon-tag">{t('Soon', 'छिट्टै')}</span></Link>
+        </nav>
+        <div className="header-controls">
+          <div className="language-toggle" role="group" aria-label={t('Language', 'भाषा')}>
+            <button type="button" aria-pressed={!ne} onClick={() => { if (ne) toggle(); }}>English</button>
+            <button type="button" aria-pressed={ne} onClick={() => { if (!ne) toggle(); }}>नेपाली</button>
+          </div>
+          {hydrated && (
+            <button
+              className="theme-button"
+              aria-label={dark ? t('Switch to light mode', 'उज्यालो मोड') : t('Switch to dark mode', 'अँध्यारो मोड')}
+              onClick={() => setDark(value => !value)}
+            >
+              {dark ? t('Light', 'उज्यालो') : t('Dark', 'अँध्यारो')}
+            </button>
+          )}
+          <Link className="header-send" to="/send-information">{t('Send information', 'जानकारी पठाउनुहोस्')}</Link>
+          <button className="menu-button" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-label={t('Toggle navigation', 'नेभिगेसन खोल्नुहोस्')}>
+            {open ? t('Close', 'बन्द') : t('Menu', 'मेनु')}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  const { t } = useLanguage();
+  return (
+    <footer className="site-footer page">
+      <div>
+        <Link to="/" className="footer-brand">Nepal Justice Tracker</Link>
+        <p>{t('Statuses come from news reports, not court records. Check before sharing.', 'स्थिति समाचारमा आधारित छन्, अदालतको अभिलेखमा होइनन्। साझा गर्नुअघि जाँच गर्नुहोस्।')}</p>
+      </div>
+      <div className="footer-links">
+        <Link to="/about">{t('Privacy & rules', 'गोपनीयता र नियम')}</Link>
+        <Link to="/admin">{t('Admin', 'प्रशासक')}</Link>
+        <span>{t('Built for accountability.', 'जवाफदेहिताका लागि।')}</span>
+      </div>
+    </footer>
+  );
+}
