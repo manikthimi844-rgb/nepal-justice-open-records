@@ -1,7 +1,6 @@
 # Current work
-- [ ] Bilingual public pages, case filters, timelines and laws.
-- [ ] Cloud data, private submissions and editorial safeguards.
-- [ ] Administrator login, inbox and editing tools.
-- [ ] Verify public pages, submissions and permission rules.
-- [ ] Assign two administrator accounts — awaiting email addresses.
+- [ ] Research a broader set of documented Nepal cases and reliable source links.
+- [ ] Add anonymized bilingual case records, dated updates and sources without changing existing records.
+- [ ] Verify the expanded catalogue, source links, filters and case detail pages.
+- [ ] Assign the remaining administrator account — awaiting an email address.
 - [ ] Device spam limit — awaiting confirmation of custom approach.
