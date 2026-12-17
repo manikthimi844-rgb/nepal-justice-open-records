@@ -15,6 +15,13 @@
       "when": 1797144407581,
       "tag": "0001_administrator_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797510348733,
+      "tag": "0002_restrict_public_case_read_policies",
+      "breakpoints": true
     }
   ]
 }
