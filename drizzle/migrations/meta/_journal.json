@@ -22,6 +22,20 @@
       "when": 1797510348733,
       "tag": "0002_restrict_public_case_read_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797510724307,
+      "tag": "0003_add_verified_statistics_and_citations",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797510855436,
+      "tag": "0004_separate_national_statistic_admin_writes",
+      "breakpoints": true
     }
   ]
 }

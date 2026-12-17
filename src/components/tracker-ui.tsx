@@ -1,8 +1,8 @@
 import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { useLanguage } from './language';
-import { statuses, type Case } from '@/lib/tracker';
+import { canOpenSource, statuses, type Case } from '@/lib/tracker';
 
-type CaseSource = { id: string; name_en: string; name_ne: string; url: string };
+type CaseSource = { id: string; name_en: string; name_ne: string; url: string; verification: string };
 
 export function LoadError({ reset }: ErrorComponentProps) {
   const router = useRouter();
@@ -48,12 +48,13 @@ export function CaseCard({ item, sources }: { item: Case; sources: CaseSource[] 
       <p>{t(item.summary_en, item.summary_ne)}</p>
       <Progress stage={item.stage} />
       <Badge status={item.status} />
+      <VerificationNote verified={item.verification === 'verified'} />
       <div className="card-sources">
         <span>{t('Sources', 'स्रोतहरू')}: </span>
-        {sources.map((source, index) => <span key={source.id}><SourceLink url={source.url}>{t(source.name_en, source.name_ne)}</SourceLink>{index < sources.length - 1 ? ' · ' : ''}</span>)}
+        {sources.map((source, index) => <span key={source.id}><SourceLink url={source.url} verification={source.verification}>{t(source.name_en, source.name_ne)}</SourceLink>{index < sources.length - 1 ? ' · ' : ''}</span>)}
       </div>
       <div className="card-bottom">
-        <span>{item.needs_recheck ? t('Needs a fresh check', 'पुनः जाँच आवश्यक') : t('Source-backed record', 'स्रोतमा आधारित अभिलेख')}</span>
+        <span>{item.needs_recheck || item.verification !== 'verified' ? t('Needs a fresh check', 'पुनः जाँच आवश्यक') : t('Reporting checked; appeals may be unknown', 'समाचार जाँचिएको; पुनरावेदन अज्ञात हुन सक्छ')}</span>
         <Link to="/cases/$id" params={{ id: item.id }}>{t('View case', 'मुद्दा हेर्नुहोस्')}</Link>
       </div>
     </article>
@@ -62,8 +63,15 @@ export function CaseCard({ item, sources }: { item: Case; sources: CaseSource[] 
 
 export const formatDate = (value: string, ne: boolean) => new Date(value + 'T00:00:00Z').toLocaleDateString(ne ? 'ne-NP' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export function SourceLink({ url, children }: { url: string; children: React.ReactNode }) {
+export function SourceLink({ url, children, verification = 'verified' }: { url: string; children: React.ReactNode; verification?: string }) {
+  const {t}=useLanguage();
+  if(!canOpenSource(url,verification)) return <span className="citation-unavailable">{children} — {verification==='privacy_withheld'?t('link withheld for privacy','गोपनीयताका लागि लिंक हटाइएको'):verification==='unavailable'?t('link unavailable','लिंक उपलब्ध छैन'):t('link not verified','लिंक पुष्टि भएको छैन')}</span>;
   return <a className="source-link" href={url} target="_blank" rel="noopener noreferrer">{children}</a>;
+}
+
+export function VerificationNote({verified}:{verified:boolean}) {
+  const {t}=useLanguage();
+  return verified?null:<p className="scope-note">{t('Record awaiting source verification. The reported status is not a confirmed current court outcome.','अभिलेखको स्रोत पुष्टि बाँकी छ। उल्लेखित स्थिति हालको पुष्टि भएको अदालतको नतिजा होइन।')}</p>;
 }
 
 export function PrivacyNote() {

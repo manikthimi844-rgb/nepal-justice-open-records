@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { trackerQuery } from '@/lib/tracker-query';
-import { counts, meta } from '@/lib/tracker';
+import { meta, statisticValue } from '@/lib/tracker';
 import { useLanguage } from '@/components/language';
-import { CaseCard, LoadError, Missing, PrivacyNote } from '@/components/tracker-ui';
+import { CaseCard, LoadError, Missing, PrivacyNote, SourceLink } from '@/components/tracker-ui';
 
 export const Route = createFileRoute('/')({
   head: () => meta('Following the news. Tracking the justice.', 'Follow source-backed case progress and legal developments in Nepal. No names. No speculation.'),
@@ -16,24 +16,41 @@ export const Route = createFileRoute('/')({
 function Home() {
   const { data } = useSuspenseQuery(trackerQuery());
   const { t, ne } = useLanguage();
-  const n = counts(data.cases);
+  const n = data.totals;
+  const national = data.national;
   const number = (value: number) => ne ? value.toLocaleString('ne-NP') : String(value);
 
   return (
     <main>
       <section className="home-hero page">
-        <h1 className="hero-number">{number(n.final)}</h1>
-        <p className="hero-description">{t(`${number(n.final)} of ${number(n.total)} tracked cases have a final verdict.`, `ट्र्याक गरिएका ${number(n.total)} मुद्दामध्ये ${number(n.final)} मा अन्तिम फैसला भएको छ।`)}</p>
+        <h1 className="hero-number">{number(n?.verdict ?? 0)}</h1>
+        <p className="hero-description">{t(`${number(n?.verdict ?? 0)} tracked cases have a source-checked reported verdict. A district-court judgment may still be appealed.`, `ट्र्याक गरिएका ${number(n?.verdict ?? 0)} मुद्दामा स्रोत जाँचिएको समाचारमा फैसला उल्लेख छ। जिल्ला अदालतको फैसलामा पुनरावेदन हुन सक्छ।`)}</p>
         <div className="hero-rule" />
       </section>
 
       <section className="page overview" aria-label={t('Tracker summary', 'ट्र्याकर सारांश')}>
         <div className="stat-grid">
-          <Link to="/cases" search={{ status: 'verdict' }} className="stat"><strong>{number(n.final)}</strong><h2>{t('Final verdict', 'अन्तिम फैसला')}</h2></Link>
-          <Link to="/cases" search={{ status: 'in_progress' }} className="stat"><strong>{number(n.progress)}</strong><h2>{t('In progress', 'प्रक्रियामा')}</h2></Link>
-          <Link to="/cases" search={{ status: 'no_update' }} className="stat"><strong>{number(n.noUpdate)}</strong><h2>{t('No update found', 'नयाँ जानकारी भेटिएन')}</h2></Link>
+          <Link to="/cases" className="stat"><strong>{number(n?.total ?? 0)}</strong><h2>{t('Total tracked records', 'कुल ट्र्याक गरिएका अभिलेख')}</h2></Link>
+          <Link to="/cases" search={{ status: 'verdict' }} className="stat"><strong>{number(n?.verdict ?? 0)}</strong><h2>{t('Source-checked reported verdict', 'स्रोत जाँचिएको समाचारमा फैसला')}</h2></Link>
+          <div className="stat"><strong>{number(n?.without_verified_verdict ?? 0)}</strong><h2>{t('Checked records without a verified verdict', 'जाँचिएका अभिलेखमा पुष्टि भएको फैसला छैन')}</h2></div>
         </div>
         <p className="scope-note">{t('These are only cases this site tracks, not national figures.', 'यी यस साइटले ट्र्याक गरेका मुद्दा मात्र हुन्, राष्ट्रिय तथ्याङ्क होइनन्।')}</p>
+        <p className="scope-note">{t(`${number(n?.awaiting_verification ?? 0)} records await source verification and are excluded from both outcome counts. “No verified verdict” does not prove no judgment exists.`, `${number(n?.awaiting_verification ?? 0)} अभिलेखको स्रोत पुष्टि बाँकी भएकाले दुवै नतिजाको गणनामा समावेश छैनन्। “पुष्टि भएको फैसला छैन” भन्नाले फैसला नै भएको छैन भन्ने प्रमाणित हुँदैन।`)}</p>
+      </section>
+
+      <section className="page national-summary" aria-label={t('Nepal-wide rape statistics', 'नेपालभरको बलात्कार तथ्याङ्क')}>
+        <div className="eyebrow">{t('OFFICIAL REPORTING · SEPARATE FROM THIS CATALOGUE', 'आधिकारिक प्रतिवेदन · यस सूचीभन्दा अलग')}</div>
+        <h2>{t('Nepal-wide rape statistics', 'नेपालभरको बलात्कार तथ्याङ्क')}</h2>
+        <p className="scope-note">{national?t(national.period_en,national.period_ne):t('Official reporting year awaiting verification','आधिकारिक प्रतिवेदन वर्ष पुष्टि बाँकी')}</p>
+        <div className="stat-grid">
+          <div className="stat"><strong>{statisticValue(national?.reported_cases,ne)}</strong><h3>{t('Reported rape cases', 'रिपोर्ट भएका बलात्कार मुद्दा')}</h3></div>
+          <div className="stat"><strong>{statisticValue(national?.verdict_cases,ne)}</strong><h3>{t('Cases with a verdict', 'फैसला भएका मुद्दा')}</h3></div>
+          <div className="stat"><strong>{statisticValue(national?.without_verdict_cases,ne)}</strong><h3>{t('Cases without a verdict', 'फैसला नभएका मुद्दा')}</h3></div>
+        </div>
+        <div className="minor-stat"><strong>{statisticValue(national?.minor_victims,ne)}</strong><span>{t('Reported victims under 18 (minors)', 'रिपोर्ट भएका १८ वर्षमुनिका बालबालिका')}</span></div>
+        <p className="scope-note">{t('Cases and victims are different units. Unknown is not zero. This is not an all-time total.', 'मुद्दा र पीडितको संख्या फरक मापन हुन्। अज्ञातको अर्थ शून्य होइन। यो अहिलेसम्मको कुल संख्या होइन।')}</p>
+        {national&&<p className="scope-note">{t(national.note_en,national.note_ne)}</p>}
+        {national?.source_url&&<p className="scope-note"><SourceLink url={national.source_url}>{national.source_name}</SourceLink></p>}
       </section>
 
       <section className="page cases-section">

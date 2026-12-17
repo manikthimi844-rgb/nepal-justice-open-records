@@ -30,25 +30,31 @@ export type Database = {
       case_sources: {
         Row: {
           case_id: string
+          checked_on: string | null
           id: string
           name_en: string
           name_ne: string
           url: string
+          verification: string
         }
         ComputedFields: never
         Insert: {
           case_id: string
+          checked_on?: string | null
           id?: string
           name_en: string
           name_ne: string
           url: string
+          verification?: string
         }
         Update: {
           case_id?: string
+          checked_on?: string | null
           id?: string
           name_en?: string
           name_ne?: string
           url?: string
+          verification?: string
         }
         Relationships: [
           {
@@ -73,6 +79,7 @@ export type Database = {
           date: string
           id: string
           source_url: string
+          source_verification: string
           text_en: string
           text_ne: string
         }
@@ -82,6 +89,7 @@ export type Database = {
           date: string
           id?: string
           source_url: string
+          source_verification?: string
           text_en: string
           text_ne: string
         }
@@ -90,6 +98,7 @@ export type Database = {
           date?: string
           id?: string
           source_url?: string
+          source_verification?: string
           text_en?: string
           text_ne?: string
         }
@@ -122,6 +131,7 @@ export type Database = {
           status: string
           summary_en: string
           summary_ne: string
+          verification: string
         }
         ComputedFields: never
         Insert: {
@@ -135,6 +145,7 @@ export type Database = {
           status: string
           summary_en: string
           summary_ne: string
+          verification?: string
         }
         Update: {
           code_en?: string
@@ -147,6 +158,7 @@ export type Database = {
           status?: string
           summary_en?: string
           summary_ne?: string
+          verification?: string
         }
         Relationships: []
       }
@@ -181,6 +193,52 @@ export type Database = {
           text_ne?: string
           title_en?: string
           title_ne?: string
+        }
+        Relationships: []
+      }
+      national_statistics: {
+        Row: {
+          checked_on: string
+          id: string
+          minor_victims: number | null
+          note_en: string
+          note_ne: string
+          period_en: string
+          period_ne: string
+          reported_cases: number | null
+          source_name: string
+          source_url: string
+          verdict_cases: number | null
+          without_verdict_cases: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          checked_on?: string
+          id?: string
+          minor_victims?: number | null
+          note_en: string
+          note_ne: string
+          period_en: string
+          period_ne: string
+          reported_cases?: number | null
+          source_name?: string
+          source_url?: string
+          verdict_cases?: number | null
+          without_verdict_cases?: number | null
+        }
+        Update: {
+          checked_on?: string
+          id?: string
+          minor_victims?: number | null
+          note_en?: string
+          note_ne?: string
+          period_en?: string
+          period_ne?: string
+          reported_cases?: number | null
+          source_name?: string
+          source_url?: string
+          verdict_cases?: number | null
+          without_verdict_cases?: number | null
         }
         Relationships: []
       }
@@ -301,6 +359,16 @@ export type Database = {
           summary_en?: string | null
           summary_ne?: string | null
         }
+        Relationships: []
+      }
+      tracked_case_totals: {
+        Row: {
+          awaiting_verification: number | null
+          total: number | null
+          verdict: number | null
+          without_verified_verdict: number | null
+        }
+        ComputedFields: never
         Relationships: []
       }
     }

@@ -146,6 +146,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   text-transform: uppercase;
 }
 .scope-note { color: var(--muted-foreground); font-size: 13px; margin-top: 14px; }
+.national-summary { padding-top: 38px; }
+.national-summary > h2 { font-size: 28px; margin-top: 8px; }
+.national-summary .stat-grid { margin-top: 18px; }
+.national-summary .stat strong { font-size: clamp(20px, 4vw, 36px); overflow-wrap: anywhere; }
+.stat h3 { margin-top: 9px; color: var(--muted-foreground); font-size: 13px; font-weight: 600; line-height: 1.35; }
+.minor-stat { display: flex; align-items: baseline; gap: 16px; padding: 16px 22px; border: 1px solid var(--border); border-top: 0; background: var(--card); }
+.minor-stat strong { font-size: 28px; font-weight: 800; }
+.minor-stat span, .citation-unavailable { color: var(--muted-foreground); font-size: 13px; }
+.case-card > p, .detail-summary { white-space: pre-line; }
 
 /* Header */
 .site-header { border-bottom: 1px solid var(--border); background: var(--card); }

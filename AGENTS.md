@@ -33,3 +33,4 @@ use the editor.
 - Keep bilingual public presentation in shared components and dedicated file routes; every editorial text column has English and Nepali counterparts.
 - Read public records with a publishable server client; protect editorial mutations with authenticated middleware and database admin roles.
 - Keep visitor submissions private, validated and unpublished; publication requires a rewritten bilingual update and source.
+- Store national statistical observations separately from case records and aggregate tracked outcomes with a security-invoker view; police registrations, victims and court decisions are not interchangeable units.

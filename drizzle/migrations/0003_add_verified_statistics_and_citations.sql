@@ -1,0 +1,13 @@
+CREATE TABLE public.national_statistics (id text PRIMARY KEY DEFAULT 'latest' CHECK (id='latest'), period_en text NOT NULL, period_ne text NOT NULL, reported_cases integer CHECK (reported_cases>=0), minor_victims integer CHECK (minor_victims>=0), verdict_cases integer CHECK (verdict_cases>=0), without_verdict_cases integer CHECK (without_verdict_cases>=0), source_name text NOT NULL DEFAULT '', source_url text NOT NULL DEFAULT '', note_en text NOT NULL, note_ne text NOT NULL, checked_on date NOT NULL DEFAULT CURRENT_DATE);
+GRANT SELECT ON public.national_statistics TO anon,authenticated;
+GRANT INSERT,UPDATE,DELETE ON public.national_statistics TO authenticated;
+GRANT ALL ON public.national_statistics TO service_role;
+ALTER TABLE public.national_statistics ENABLE ROW LEVEL SECURITY;
+CREATE POLICY sourced_public_read ON public.national_statistics FOR SELECT TO anon,authenticated USING (id='latest');
+CREATE POLICY admin_manage ON public.national_statistics FOR ALL TO authenticated USING (public.has_role((SELECT auth.uid()),'admin')) WITH CHECK (public.has_role((SELECT auth.uid()),'admin'));
+INSERT INTO public.national_statistics (period_en,period_ne,note_en,note_ne) VALUES ('Latest complete official reporting year — verification pending','पछिल्लो पूर्ण आधिकारिक प्रतिवेदन वर्ष — पुष्टि बाँकी','Official-year figures are being verified. Unknown does not mean zero. Police reports and court judgments cannot be combined unless they cover the same cases and period.','आधिकारिक वर्षको तथ्याङ्क पुष्टि हुँदैछ। अज्ञातको अर्थ शून्य होइन। एउटै मुद्दा र अवधि नसमेटेसम्म प्रहरीको उजुरी र अदालतका फैसला जोड्न मिल्दैन।');
+ALTER TABLE public.case_sources ADD COLUMN verification text NOT NULL DEFAULT 'unverified' CHECK (verification IN ('unverified','verified','unavailable','privacy_withheld')), ADD COLUMN checked_on date;
+ALTER TABLE public.case_updates ADD COLUMN source_verification text NOT NULL DEFAULT 'unverified' CHECK (source_verification IN ('unverified','verified','unavailable','privacy_withheld'));
+ALTER TABLE public.cases ADD COLUMN verification text NOT NULL DEFAULT 'unverified' CHECK (verification IN ('unverified','verified'));
+CREATE VIEW public.tracked_case_totals WITH (security_invoker=true) AS SELECT count(*)::integer AS total, count(*) FILTER (WHERE status='verdict' AND verification='verified')::integer AS verdict, count(*) FILTER (WHERE status<>'verdict' AND verification='verified')::integer AS without_verified_verdict, count(*) FILTER (WHERE verification<>'verified')::integer AS awaiting_verification FROM public.cases;
+GRANT SELECT ON public.tracked_case_totals TO anon,authenticated,service_role;
