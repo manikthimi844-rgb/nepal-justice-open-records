@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {canOpenSource,counts,statisticValue} from '@/lib/tracker';
+import {canOpenSource,counts,statisticValue,publicCitationUrl} from '@/lib/tracker';
 
 describe('Evidence-aware statistics',()=>{
   it('keeps unknown national figures unknown, rather than zero',()=>{
@@ -19,5 +19,9 @@ describe('Case citation safeguards',()=>{
   });
   it.each(['unverified','unavailable','privacy_withheld'])('does not open %s links',(state)=>{
     expect(canOpenSource('https://example.org/report',state)).toBe(false);
+    expect(publicCitationUrl('https://example.org/identifying-report',state)).toBe('');
+  });
+  it('keeps a checked public citation available',()=>{
+    expect(publicCitationUrl('https://example.org/report','verified')).toBe('https://example.org/report');
   });
 });
