@@ -3,7 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { trackerQuery } from '@/lib/tracker-query';
 import { meta, statisticValue } from '@/lib/tracker';
 import { useLanguage } from '@/components/language';
-import { CaseCard, LoadError, Missing, PrivacyNote, SourceLink } from '@/components/tracker-ui';
+import { CaseCard, ContentNotice, LoadError, Missing, PrivacyNote, SourceLink } from '@/components/tracker-ui';
 
 export const Route = createFileRoute('/')({
   head: () => meta('Following the news. Tracking the justice.', 'Follow source-backed case progress and legal developments in Nepal. No names. No speculation.'),
@@ -18,15 +18,19 @@ function Home() {
   const { t, ne } = useLanguage();
   const n = data.totals;
   const national = data.national;
+  const hasNational = !!national?.source_url && [national.reported_cases, national.verdict_cases, national.without_verdict_cases, national.minor_victims].some(value => value != null);
+  const recent = [...data.cases].sort((x, y) => Number(y.verification === 'verified') - Number(x.verification === 'verified') || y.last_checked.localeCompare(x.last_checked)).slice(0, 6);
   const number = (value: number) => ne ? value.toLocaleString('ne-NP') : String(value);
 
   return (
     <main>
       <section className="home-hero page">
-        <h1 className="hero-number">{number(n?.verdict ?? 0)}</h1>
-        <p className="hero-description">{t(`${number(n?.verdict ?? 0)} tracked cases have a source-checked reported verdict. A district-court judgment may still be appealed.`, `ट्र्याक गरिएका ${number(n?.verdict ?? 0)} मुद्दामा स्रोत जाँचिएको समाचारमा फैसला उल्लेख छ। जिल्ला अदालतको फैसलामा पुनरावेदन हुन सक्छ।`)}</p>
+        <h1 className="hero-title">{t('Tracking public justice records in Nepal, from report to verdict', 'घटनाको रिपोर्टदेखि फैसलासम्म नेपालका सार्वजनिक न्याय अभिलेखको अनुगमन')}</h1>
+        <p className="hero-total"><strong>{number(n?.total ?? 0)}</strong> <span>{t('records tracked by this site', 'यस साइटले ट्र्याक गरेका अभिलेख')}</span></p>
         <div className="hero-rule" />
       </section>
+
+      <div className="page"><ContentNotice /></div>
 
       <section className="page overview" aria-label={t('Tracker summary', 'ट्र्याकर सारांश')}>
         <div className="stat-grid">
@@ -38,6 +42,7 @@ function Home() {
         <p className="scope-note">{t(`${number(n?.awaiting_verification ?? 0)} records await source verification and are excluded from both outcome counts. “No verified verdict” does not prove no judgment exists.`, `${number(n?.awaiting_verification ?? 0)} अभिलेखको स्रोत पुष्टि बाँकी भएकाले दुवै नतिजाको गणनामा समावेश छैनन्। “पुष्टि भएको फैसला छैन” भन्नाले फैसला नै भएको छैन भन्ने प्रमाणित हुँदैन।`)}</p>
       </section>
 
+      {hasNational && (
       <section className="page national-summary" aria-label={t('Nepal-wide rape statistics', 'नेपालभरको बलात्कार तथ्याङ्क')}>
         <div className="eyebrow">{t('OFFICIAL REPORTING · SEPARATE FROM THIS CATALOGUE', 'आधिकारिक प्रतिवेदन · यस सूचीभन्दा अलग')}</div>
         <h2>{t('Nepal-wide rape statistics', 'नेपालभरको बलात्कार तथ्याङ्क')}</h2>
@@ -52,13 +57,15 @@ function Home() {
         {national&&<p className="scope-note">{t(national.note_en,national.note_ne)}</p>}
         {national?.source_url&&<p className="scope-note"><SourceLink url={national.source_url}>{national.source_name}</SourceLink></p>}
       </section>
+      )}
 
       <section className="page cases-section">
         <div className="section-heading">
           <div><div className="eyebrow">{t('KEEPING THE RECORD OPEN', 'अभिलेख खुला राख्दै')}</div><h2>{t('Cases we’re following', 'हामीले पछ्याइरहेका मुद्दा')}</h2></div>
           <Link to="/cases" className="source-link">{t('All tracked cases', 'सबै ट्र्याक गरिएका मुद्दा')}</Link>
         </div>
-        <div className="case-grid">{data.cases.map(item => <CaseCard item={item} sources={data.sources.filter(source => source.case_id === item.id)} key={item.id} />)}</div>
+        <div className="case-grid">{recent.map(item => <CaseCard item={item} sources={data.sources.filter(source => source.case_id === item.id)} key={item.id} />)}</div>
+        <p className="browse-all"><Link to="/cases" className="button">{t('Browse all cases', 'सबै मुद्दा हेर्नुहोस्')}</Link></p>
         <PrivacyNote />
       </section>
 

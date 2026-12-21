@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { LanguageProvider } from "../components/language";
+import { DocumentTitle } from "../components/document-title";
 import { SiteHeader, SiteFooter } from "../components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -86,12 +87,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Nepal Justice Tracker" },
       { name: "description", content: "Following case progress and legal developments in Nepal. Privacy first." },
-      { name: "author", content: "Lovable" },
       { property: "og:title", content: "Nepal Justice Tracker" },
       { property: "og:description", content: "Following case progress and legal developments in Nepal. Privacy first." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -130,7 +129,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <LanguageProvider><SiteHeader /><Outlet /><SiteFooter /></LanguageProvider>
+      <LanguageProvider><DocumentTitle /><SiteHeader /><Outlet /><SiteFooter /></LanguageProvider>
     </QueryClientProvider>
   );
 }
