@@ -74,6 +74,11 @@ export function VerificationNote({verified}:{verified:boolean}) {
   return verified?null:<p className="scope-note">{t('Record awaiting source verification. The reported status is not a confirmed current court outcome.','अभिलेखको स्रोत पुष्टि बाँकी छ। उल्लेखित स्थिति हालको पुष्टि भएको अदालतको नतिजा होइन।')}</p>;
 }
 
+export function ContentNotice() {
+  const { t } = useLanguage();
+  return <aside className="content-notice">{t('Content notice: these records concern sexual violence. Names and identifying details are not published.', 'सामग्री सूचना: यी अभिलेख यौन हिंसासम्बन्धी छन्। नाम र पहिचान खुल्ने विवरण प्रकाशित गरिँदैन।')} <a href="#helplines">{t('Get help', 'सहायता लिनुहोस्')}</a></aside>;
+}
+
 export function PrivacyNote() {
   const { t } = useLanguage();
   return <div className="privacy-note"><p><strong>{t('People, not identities.', 'व्यक्ति, पहिचान होइन।')}</strong> {t('We track the progress of cases without publishing names or identifying details.', 'हामी नाम वा पहिचान खुल्ने विवरण नदिई मुद्दाको प्रगति ट्र्याक गर्छौँ।')}</p><Link className="source-link" to="/about">{t('Our rules', 'हाम्रा नियम')}</Link></div>;

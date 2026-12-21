@@ -58,9 +58,16 @@ export function SiteFooter() {
         <Link to="/" className="footer-brand">Nepal Justice Tracker</Link>
         <p>{t('Statuses come from news reports, not court records. Check before sharing.', 'स्थिति समाचारमा आधारित छन्, अदालतको अभिलेखमा होइनन्। साझा गर्नुअघि जाँच गर्नुहोस्।')}</p>
       </div>
+      <section id="helplines" className="helplines" aria-labelledby="helplines-title">
+        <h2 id="helplines-title">{t('Need help? Nepal helplines', 'सहायता चाहिन्छ? नेपालका हेल्पलाइन')}</h2>
+        <ul>
+          <li>{t('Nepal Police', 'नेपाल प्रहरी')}: <a href="tel:100">{t('100', '१००')}</a></li>
+          <li>{t('National Women Commission', 'राष्ट्रिय महिला आयोग')}: <a href="tel:1145">{t('1145', '११४५')}</a></li>
+          <li>{t('Child Helpline', 'बाल हेल्पलाइन')}: <a href="tel:1098">{t('1098', '१०९८')}</a></li>
+        </ul>
+      </section>
       <div className="footer-links">
         <Link to="/about">{t('Privacy & rules', 'गोपनीयता र नियम')}</Link>
-        <Link to="/admin">{t('Admin', 'प्रशासक')}</Link>
         <span>{t('Built for accountability.', 'जवाफदेहिताका लागि।')}</span>
       </div>
     </footer>
